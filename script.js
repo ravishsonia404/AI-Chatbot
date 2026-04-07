@@ -61,7 +61,17 @@ function getBotReply(msg) {
 }
 
 function startVoice() {
-  let recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+  if (!('webkitSpeechRecognition' in window)) {
+    alert("Your browser does not support voice input 😢");
+    return;
+  }
+
+  let recognition = new webkitSpeechRecognition();
+  recognition.lang = "en-US";
+
+  recognition.onstart = function() {
+    console.log("Voice started...");
+  };
 
   recognition.onresult = function(event) {
     let text = event.results[0][0].transcript;
@@ -69,8 +79,13 @@ function startVoice() {
     sendMessage();
   };
 
+  recognition.onerror = function() {
+    alert("Mic error 😢 अनुमति allow करो");
+  };
+
   recognition.start();
 }
+
 // Load chat on refresh
 window.onload = function() {
   let saved = localStorage.getItem("chat");
