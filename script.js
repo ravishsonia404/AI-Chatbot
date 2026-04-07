@@ -61,30 +61,55 @@ function getBotReply(msg) {
 }
 
 function startVoice() {
-  if (!('webkitSpeechRecognition' in window)) {
-    alert("Your browser does not support voice input 😢");
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Speech Recognition not supported in this browser 😢");
     return;
   }
 
-  let recognition = new webkitSpeechRecognition();
+  const recognition = new SpeechRecognition();
   recognition.lang = "en-US";
+  recognition.interimResults = false;
 
-  recognition.onstart = function() {
-    console.log("Voice started...");
-  };
+  recognition.start();
 
   recognition.onresult = function(event) {
-    let text = event.results[0][0].transcript;
+    const text = event.results[0][0].transcript;
     document.getElementById("user-input").value = text;
     sendMessage();
   };
 
-  recognition.onerror = function() {
-    alert("Mic error 😢 अनुमति allow करो");
+  recognition.onerror = function(event) {
+    console.log("Error:", event.error);
+    alert("Error: " + event.error);
   };
-
-  recognition.start();
 }
+//function startVoice() {
+//  if (!('webkitSpeechRecognition' in window)) {
+//    alert("Your browser does not support voice input 😢");
+//    return;
+//  }
+//
+//  let recognition = new webkitSpeechRecognition();
+//  recognition.lang = "en-US";
+//
+//  recognition.onstart = function() {
+//    console.log("Voice started...");
+//  };
+//
+//  recognition.onresult = function(event) {
+//    let text = event.results[0][0].transcript;
+//    document.getElementById("user-input").value = text;
+//    sendMessage();
+//  };
+//
+//  recognition.onerror = function() {
+//    alert("Mic error 😢 अनुमति allow करो");
+//  };
+//
+//  recognition.start();
+//}
 
 // Load chat on refresh
 window.onload = function() {
